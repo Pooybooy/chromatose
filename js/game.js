@@ -3,33 +3,36 @@ const Game = {
     ctx: null,
     width: 0,
     height: 0,
-    camera: { x: 0, y: 0 },
+    camera: { x: 0 },
     phase: '1D',
 
-    coreHoldTimer: 0,
-    coreChannelingSoundPlayed: false,
-    coreResistanceSoundPlayed: false,
+    // Player intent tracking
+    isPressing: false,
+
+    // Transition
+    transitioning: false,
+    transitionTimer: 0,
+    transitionDuration: 120,
 
     init() {
         this.canvas = document.getElementById('game');
         this.ctx = this.canvas.getContext('2d');
         this.resize();
         window.addEventListener('resize', () => this.resize());
-        Player.init(this.width, this.height);
 
+        Player.init(this.width, this.height);
+        Fragments.init();
+        Moral.init();
+        Voice.init();
+        Environment.init();
+
+        // Start audio on first interaction
         const startAudio = () => {
             Audio.init();
             Audio.startNoise();
         };
         document.addEventListener('click', startAudio, { once: true });
         document.addEventListener('keydown', startAudio, { once: true });
-
-        window.addEventListener('keydown', (e) => {
-            if (e.code === 'Tab') {
-                e.preventDefault();
-                Debug.toggle();
-            }
-        });
 
         this.loop();
     },
@@ -39,131 +42,69 @@ const Game = {
         this.height = this.canvas.height = window.innerHeight;
     },
 
-    transitionTo2D() {
-        this.phase = '2D';
-        Level.init();
-
-        const spawn = Level.getSpawnPosition();
-        Player.worldX = spawn.x;
-        Player.worldY = spawn.y;
-        Player.velocityY = 0;
-        Player.isGrounded = false;
-        Player.coyoteTimer = 0;
-        Player.jumpBufferTimer = 0;
-
-        this.camera.x = Player.worldX - this.width / 2;
-        this.camera.y = Player.worldY - this.height / 2;
-        if (this.camera.x < 0) this.camera.x = 0;
-        if (this.camera.y < 0) this.camera.y = 0;
-
-        Audio.stopNoise();
-        Audio.startDrone();
-        Voice.setCipherMode(true);
-
-        document.title = 'CHROMATOSE — 2D Flatland';
-    },
-
     updateCamera() {
-        this.camera.x = Player.worldX - this.width / 2;
-        this.camera.y = Player.worldY - this.height / 2;
+        const targetX = Player.worldX - this.width / 2;
+        this.camera.x += (targetX - this.camera.x) * 0.05;
         if (this.camera.x < 0) this.camera.x = 0;
-        if (this.camera.y < 0) this.camera.y = 0;
     },
 
-    checkPhaseTransition() {
-        if (this.phase === '1D' && Player.worldX > 1500) {
-            this.transitionTo2D();
+    updatePlayerIntent() {
+        const holdingA = Input.isDown('KeyA') || Input.isDown('ArrowLeft');
+        const holdingD = Input.isDown('KeyD') || Input.isDown('ArrowRight');
+        this.isPressing = holdingA || holdingD;
+    },
+
+    updateInteraction() {
+        const proximity = Fragments.getProximity(Player.worldX);
+        Audio.updateStaticDensity(proximity, this.isPressing);
+
+        // Update fragment contact
+        Fragments.update(Player.worldX, this.isPressing);
+    },
+
+    updateTransition() {
+        if (!this.transitioning) return;
+
+        this.transitionTimer++;
+
+        if (this.transitionTimer >= this.transitionDuration) {
+            this.transitioning = false;
+            this.transitionTimer = 0;
         }
     },
 
-    updateCoreInteraction() {
-        if (Level.coreState !== 'dormant') return;
+    drawTransition(ctx) {
+        if (!this.transitioning) return;
 
-        const corePos = Level.getCorePosition();
-        const dist = Math.sqrt((Player.worldX - corePos.x) ** 2 + (Player.worldY - corePos.y) ** 2);
-        Level.coreProximity = dist < 48;
+        const progress = this.transitionTimer / this.transitionDuration;
 
-        const interactPressed = Input.isDown('KeyE') || (Input.isDown('Space') && Player.isGrounded);
+        const flashAlpha = Math.sin(progress * Math.PI) * 0.8;
+        ctx.fillStyle = `rgba(200, 220, 255, ${flashAlpha})`;
+        ctx.fillRect(0, 0, this.width, this.height);
 
-        if (interactPressed && Level.coreProximity) {
-            this.coreHoldTimer++;
-
-            if (this.coreHoldTimer > 60 && !this.coreChannelingSoundPlayed) {
-                Audio.playCoreChanneling();
-                this.coreChannelingSoundPlayed = true;
-            }
-
-            if (this.coreHoldTimer > 120) {
-                Level.coreState = 'waking';
-            }
-
-            if (this.coreHoldTimer > 120 && !this.coreResistanceSoundPlayed) {
-                Audio.playCoreResistance();
-                this.coreResistanceSoundPlayed = true;
-            }
-
-            if (this.coreHoldTimer > 210) {
-                Level.coreState = 'alive';
-                Moral.addRestorer();
-                Audio.playCoreRestorer();
-                this.coreHoldTimer = 0;
-                this.coreChannelingSoundPlayed = false;
-                this.coreResistanceSoundPlayed = false;
-            }
-        } else if (!interactPressed && this.coreHoldTimer > 0) {
-            if (this.coreHoldTimer > 120 && this.coreHoldTimer < 210) {
-                Level.coreState = 'shattering';
-                Level.coreTimer = 60;
-                Moral.addDevourer();
-                Audio.playCoreDevourer();
-            }
-            this.coreHoldTimer = 0;
-            this.coreChannelingSoundPlayed = false;
-            this.coreResistanceSoundPlayed = false;
-        }
-
-        if (Level.coreState === 'shattering') {
-            Level.coreTimer--;
-            if (Level.coreTimer <= 0) {
-                Level.coreState = 'void';
-            }
-        }
+        const shakeX = (Math.random() - 0.5) * 10 * (1 - progress);
+        const shakeY = (Math.random() - 0.5) * 10 * (1 - progress);
+        ctx.translate(shakeX, shakeY);
     },
 
     loop() {
-        this.ctx.fillStyle = '#000';
+        this.ctx.fillStyle = '#020204';
         this.ctx.fillRect(0, 0, this.width, this.height);
 
-        this.checkPhaseTransition();
-
         if (this.phase === '1D') {
-            this.ctx.strokeStyle = 'rgba(50, 70, 100, 0.3)';
-            this.ctx.beginPath();
-            this.ctx.moveTo(0, this.height / 2);
-            this.ctx.lineTo(this.width, this.height / 2);
-            this.ctx.stroke();
-
+            Environment.update();
             Player.update();
             this.updateCamera();
-            Player.draw(this.ctx, this.camera);
-
+            this.updatePlayerIntent();
+            this.updateInteraction();
             Voice.update(Player.worldX);
-            Voice.draw(this.ctx, this.height, this.camera.x);
-        } else {
-            Level.drawParallax(this.ctx, this.camera, this.width, this.height);
-            Level.draw(this.ctx, this.camera);
+            this.updateTransition();
 
-            Debug.update(this.camera);
-            Debug.draw(this.ctx, this.camera);
-
-            Player.update();
-            this.updateCamera();
+            Environment.draw(this.ctx, this.width, this.height, Player.worldX);
+            Fragments.draw(this.ctx, this.camera, Player.worldX, this.isPressing);
             Player.draw(this.ctx, this.camera);
-
-            Voice.update(Player.worldX);
             Voice.draw(this.ctx, this.height, this.camera.x);
-
-            this.updateCoreInteraction();
+            this.drawTransition(this.ctx);
         }
 
         requestAnimationFrame(() => this.loop());
