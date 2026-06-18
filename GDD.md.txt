@@ -1,0 +1,193 @@
+CHROMATOSE - Game Design Document
+Quick Reference
+Attribute	Value
+Genre	Atmospheric Platformer / Philosophical Journey
+Perspective	2D → 3D transition
+Tone	Melancholic, mysterious, isolating
+Core Mechanic	Dimensional evolution (1D → 2D → 3D)
+Moral System	Restorer vs Devourer (action-based, no dialogue boxes)
+Platform Target	Web (browser-based prototype first)
+---
+## 1. AESTHETIC VISION
+### Visual Style: "Chrome & Hollow"
+- High-contrast, minimalist, liquid-metal geometry
+- Abstract digital realm meets dead universe
+- Low-vibrancy, somber color palette
+- Environmental storytelling inspired by Hollow Knight
+### Emotional Core
+- Slow-burn meditation on existentialism, identity, consciousness
+- Melancholic, mysterious, isolating
+- Player's journey from mindless spark → fully sentient being
+- Heavy, tactile experience
+---
+2. DIMENSIONAL EVOLUTION SYSTEM
+Phase 1: 1D Line (The Age of Static)
+- Form: Single pixel/point of light on horizontal axis
+- Movement: Left/right only, no verticality
+- Senses: None - pitch black except player line
+- Audio: Heavy cosmic static only, no music
+- Voice: Subsonic frequencies, felt not heard
+- Text: Pure alien glyphs (∆◊ symbols), no human letters
+- Core Action: Move to absorb raw cosmic vibrations
+- Design Direction: NOT "fully aware movement from the start." Phase 1 is "drift → merge → partial consciousness." Player begins as drifting blob/spark with minimal agency. First merge/absorption is the first awakening event — unlocks partial consciousness. Only after that should the player feel direction, curiosity, fear, instinct about hostile forms.
+- Visual Direction: Geometric/abstract/sculptural forms, NOT pixel-art-forward. World = dead geometry in a void. Player = liquid chrome or fluid geometry against rigid cosmic structures.
+Phase 2: 2D Flatland (The Age of Sight)
+- Transition: 1D line violently stretches upward
+- Form: Shifting, liquid-chrome geometric silhouette
+- Movement: Full 2D platforming (jump, fall, explore)
+- Senses: Primitive sight unlocked
+- Audio: Hollow ambient music begins, faint crystalline tones
+- Voice: High-frequency glass-vibrating sounds at edge of hearing
+- Text: Positional cipher - vowels hidden first, consonant骨架visible
+- New Mechanic: Perspective Puzzles - player is flat, can slip into gaps between objects
+Phase 3: 3D Birth (The Age of Flesh)
+- Transition: Camera violently rotates, 2D form shatters like glass
+- Form: Heavy, fully realized 3D humanoid silhouette
+- Movement: Clumsy, weighty physics - must learn to walk
+- Senses: Full sight, hearing, tactile senses
+- Audio: Overlapping harmonic distortion, radio interference + choir through static
+- Voice: Layered distortion, then dead silence between messages
+- Text: Full sentences but key words redacted (philosophically significant terms hidden)
+- Overload: Panicked heartbeat, blinding flash imagery of human life
+---
+3. VOICE SYSTEM
+Concept
+The Voice is a "Read-Only" fragment of the player's past self - an objective, fading observer. It communicates through environmental audio artifacts, NOT voice acting or generic blips.
+Sound Design by Phase
+- 1D: Subsonic pulses, dying star heartbeat, pressure waves
+- 2D: Faint crystalline tones, glass vibrating in another room, intermittent
+- 3D: Layered harmonic distortion, radio interference, overwhelming then silence
+Text Corruption System (Positional Cipher)
+The degradation is systematic, not random. Based on player's dimensional capacity:
+1D (0% decoded):
+◊∆◊◊ ∆◊◊◊∆ ∆◊◊◊◊◊◊∆
+Pure alien glyphs. Pattern exists - dedicated players can map symbols.
+2D (Vowels hidden):
+Th_ s__l_nc_ gr__ws d__p_r wh_r_ y__ tr__d
+Consonant骨架visible. Cipher type changes per chapter (vowels → consonants → alternating).
+3D (Key words redacted):
+The silence grows deeper where you ______
+Redacted words are always the most philosophically significant.
+Dialogue Examples by Phase
+1D:
+◊∆◊ ∆◊◊◊∆◊ ∆◊◊◊◊◊
+[Player cannot comprehend - passes by]
+2D:
+Th_ cr__d_ sh_wed y__ l__v. But th_ cr__d_ was n_t y__rs.
+Translation: "The crowd showed you love. But the crowd was not yours."
+3D:
+You think you remember a face. You don't. The archive ______ before you.
+(Redacted word: "lied" or "fragmented" - player must guess)
+Voice Emotional Progression
+- 1D: Indifferent, ancient, patient
+- 2D: Neutral, detached, occasionally melancholic
+- 3D: Anxious, urgent, fearful - especially on Devourer path
+---
+4. MORAL SYSTEM: RESTORER VS DEVOURER
+Core Principle
+No moral dialogue boxes. Choice expressed entirely through gameplay actions.
+Restorer Path (Preservation / Empathy)
+- Action: Hold button to channel energy into dead structures, leaving self vulnerable
+- Environmental Impact: Machinery hums to life, soft warm glow, alien vegetation sprouts, trail of color/light/gravity stability
+- Enemy Reaction: Automated immune system becomes less aggressive
+- Voice Reaction: Calm, hopeful, encouraging
+Devourer Path (Parasitic / Power)
+- Action: Aggressively rip energy from everything instantly
+- Environmental Impact: Structures implode, leaving glitchy pitch-black holes, ambient music cuts to deafening silence
+- Enemy Reaction: Defense mechanisms frenzy, security triggers, ruthless attacks
+- Voice Reaction: Anxious, fearful - warns that human memories are being overwritten
+Path Indicators (Environmental)
+- Restorer: Warm glows, growing vegetation, harmonic sounds
+- Devourer: Black voids, silence, distorted geometry
+---
+5. ENEMIES: AUTOMATED IMMUNE SYSTEM
+Design Philosophy
+The universe is dead. Its "immune system" is automated - not evil, just following ancient protocols to preserve what remains.
+Enemy Categories
+Sentinels (Geometric Guardians)
+- Form: Rigid, crystalline geometric shapes - tetrahedrons, octahedrons, rotating polyhedra
+- Behavior: Patrol fixed paths, emit scanning beams
+- Restorer Reaction: Slow down, emit warning pulses, eventually become passive
+- Devourer Reaction: Accelerate, multiply, emit damaging frequency fields
+Weepers (Liquid-Metal Constructs)
+- Form: Amorphous chrome blobs that shift and distort
+- Behavior: Pursue player, leave trails of corrupted space
+- Restorer Reaction: Solidify, become environmental obstacles rather than pursuers
+- Devourer Reaction: Split, become more aggressive, harder to escape
+The Hollow Choir (Environmental Hazards)
+- Form: Floating, faceless humanoid silhouettes that emit sonic frequencies
+- Behavior: Create zones of distorted space/time
+- Restorer Reaction: Frequencies harmonize, create safe passages
+- Devourer Reaction: Frequencies become lethal, create dead zones
+---
+6. UI EVOLUTION
+1D UI: Nothing
+- Pure black screen with player line
+- No health bar, no indicators
+- Only visual: the alien glyphs of the Voice
+2D UI: Geometric Emergence
+- Minimalist geometric shapes appear as HUD elements
+- Health represented by a fragile crystalline bar that cracks when damaged
+- Absorption meter: circular gauge that fills with consumed energy
+- Path indicator: subtle glow shifts (warm = Restorer, cold = Devourer)
+3D UI: Biological Data Stream
+- HUD becomes glitchy, organic - like a failing biological monitor
+- Health: pulsing heartbeat line (like ECG)
+- Senses: icons that flicker and distort
+- The UI itself is "overloading" - mirroring the player's sensory overload
+---
+7. NARRATIVE TWIST
+The Truth
+- Player was NEVER originally human
+- The Entity (dying cosmic being) discovered dead Earth
+- Archived collective consciousness/history/souls of humanity into compressed "data core"
+- Jettisoned core into void to protect it
+- Player starts as mindless 1D dot
+The Human Identity
+- The 3D transition is alien energy forcing itself to construct human anatomy from archived memories
+- Human memories are REAL but the specific "person" is composite mosaic of billions of dead humans
+- An artificial persona built so alien mind could comprehend human empathy/love/fear
+The Entity's Role
+- Created the player as a vessel to carry humanity's essence
+- Wants player to reach full humanity
+- Fears the Devourer path - humanity's memories being overwritten by void
+---
+8. ENDINGS
+Restorer Ending
+- Player embraces human memories and adopted humanity
+- Merges with Entity
+- Uses combined cosmic power to rebuild new universe modeled after Earth's archived beauty
+Devourer Ending
+- Player realizes human identity was artificial blueprint
+- Rejects humanity entirely
+- Consumes Entity
+- Remains supreme, lonely, god-like force in erased silent void
+---
+9. LEVEL DESIGN PRINCIPLES
+The Same Space, Two Dimensions
+Every area must be designed to work in both 2D and 3D:
+- 2D: Platforming, perspective puzzles, flat navigation
+- 3D: Depth, weight, environmental storytelling through parallax
+- Backtracking after 3D transition reveals hidden areas only visible with depth perception
+Dimensional Shift Moments
+- Must be emotionally impactful, not just mechanical
+- Camera movement tells the story (violent rotation for 3D birth)
+- Audio/visual overload during transition
+---
+10. TECHNICAL NOTES
+Prototype First
+- Build 1D section only, working perfectly
+- Then 2D, then 3D
+- Test each phase before combining
+Recommended Stack (for prototype)
+- HTML/CSS/JavaScript (browser-based)
+- Simple 2D canvas for 1D/2D phases
+- Three.js or similar for 3D phase (later)
+Token-Saving Rules
+1. Reference this GDD instead of re-explaining
+2. Build one feature at a time
+3. Reuse established patterns
+4. Lock decisions in this document
+---
+Last updated: Session 1
+---
