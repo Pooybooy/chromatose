@@ -5,6 +5,7 @@ const Debug = {
     mouseWorldX: 0,
     mouseWorldY: 0,
     selectedObject: null,
+    copiedFeedback: 0,
 
     init() {
         window.addEventListener('mousemove', (e) => {
@@ -16,6 +17,11 @@ const Debug = {
                 this.handleClick();
             }
         });
+        window.addEventListener('keydown', (e) => {
+            if (this.enabled && e.code === 'KeyC') {
+                this.copySummary();
+            }
+        });
     },
 
     toggle() {
@@ -23,6 +29,59 @@ const Debug = {
         if (!this.enabled) {
             this.selectedObject = null;
         }
+    },
+
+    copySummary() {
+        const objects = Level.getObjects();
+        const tileSize = Level.tileSize;
+
+        let summary = `CHROMATOSE Room Layout\n`;
+        summary += `=======================\n\n`;
+        summary += `Grid: ${Level.tiles[0].length}x${Level.tiles.length} tiles (${Level.width}x${Level.height} px)\n`;
+        summary += `Tile size: ${tileSize}px\n\n`;
+
+        summary += `Objects:\n`;
+        summary += `--------\n`;
+
+        const grouped = {};
+        for (const obj of objects) {
+            if (!grouped[obj.type]) grouped[obj.type] = [];
+            grouped[obj.type].push(obj);
+        }
+
+        for (const [type, objs] of Object.entries(grouped)) {
+            if (type === 'ground' || type === 'platform') {
+                summary += `${type}: ${objs.length} tiles\n`;
+                for (const obj of objs) {
+                    summary += `  [${obj.col}, ${obj.row}] at (${obj.x}, ${obj.y})\n`;
+                }
+            } else {
+                for (const obj of objs) {
+                    summary += `${type}: pos(${obj.x}, ${obj.y})`;
+                    if (obj.width) summary += ` size(${obj.width}x${obj.height})`;
+                    if (obj.state) summary += ` state(${obj.state})`;
+                    summary += `\n`;
+                }
+            }
+        }
+
+        summary += `\nControls:\n`;
+        summary += `  A/D or arrows: move\n`;
+        summary += `  Space: jump\n`;
+        summary += `  E: interact (hold near Dormant Core)\n`;
+        summary += `  Tab: toggle debug overlay\n`;
+        summary += `  C: copy this summary\n`;
+
+        summary += `\nWhat to look for:\n`;
+        summary += `  - Void-heavy loneliness (70-80% empty space)\n`;
+        summary += `  - Dormant Core (dark square, hold E to interact)\n`;
+        summary += `  - Wall Gap (thin vertical crack, press against it)\n`;
+        summary += `  - Focal Object (rotating geometric shape)\n`;
+        summary += `  - Voice trigger at x=800 (cipher text appears)\n`;
+
+        navigator.clipboard.writeText(summary).then(() => {
+            this.copiedFeedback = 120;
+        });
     },
 
     update(camera) {
@@ -98,6 +157,7 @@ const Debug = {
         this.drawObjectHighlights(ctx, camera);
         this.drawCursorInfo(ctx, camera);
         this.drawSelectedPanel(ctx, camera);
+        this.drawCopiedFeedback(ctx);
     },
 
     drawObjectHighlights(ctx, camera) {
@@ -231,6 +291,20 @@ const Debug = {
         for (let i = 0; i < lines.length; i++) {
             ctx.fillText(lines[i], clampedX + padding, clampedY + padding + (i + 1) * lineH - 4);
         }
+    },
+
+    drawCopiedFeedback(ctx) {
+        if (this.copiedFeedback <= 0) return;
+        this.copiedFeedback--;
+
+        const alpha = Math.min(1, this.copiedFeedback / 30);
+        ctx.fillStyle = `rgba(0, 0, 0, ${alpha * 0.7})`;
+        ctx.fillRect(ctx.canvas.width / 2 - 100, ctx.canvas.height / 2 - 20, 200, 40);
+
+        ctx.fillStyle = `rgba(100, 255, 150, ${alpha})`;
+        ctx.font = '14px monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText('Summary copied to clipboard', ctx.canvas.width / 2, ctx.canvas.height / 2 + 5);
     }
 };
 
